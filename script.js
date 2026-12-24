@@ -276,7 +276,7 @@ function openProductModal(id) {
       <div class="modal-meta">
         <p class="section-kicker" style="margin-bottom:0">${escapeHtml(p.type)} &bull; ${escapeHtml(p.concentration)}</p>
         <h2 id="modalTitle">${escapeHtml(p.name)}</h2>
-        <p style="color:var(--text-muted);font-size:0.95rem">${escapeHtml(p.story)}</p>
+        <p class="modal-story">${escapeHtml(p.story)}</p>
 
         <div class="pyramid">
           <div><strong>Top Notes</strong><span>${escapeHtml(p.topNotes)}</span></div>
@@ -285,8 +285,8 @@ function openProductModal(id) {
         </div>
 
         <div class="longevity-row">
-          <span>Longevity: <strong style="color:var(--gold-bright)">${escapeHtml(p.longevity)}</strong></span>
-          <span>Sillage: <strong style="color:var(--gold-bright)">${escapeHtml(p.sillage)}</strong></span>
+          <span>Longevity: <strong>${escapeHtml(p.longevity)}</strong></span>
+          <span>Sillage: <strong>${escapeHtml(p.sillage)}</strong></span>
         </div>
 
         <div class="size-row" style="margin-top:0.35rem;margin-bottom:0.4rem">
@@ -301,7 +301,7 @@ function openProductModal(id) {
           </div>
         </div>
 
-        <button type="button" class="btn btn-gold btn-full" id="modalAddBtn">Add ${modalSize} to Bag &mdash; ${rs(price)}</button>
+        <button type="button" class="btn btn-solid btn-full" id="modalAddBtn">Add ${modalSize} to Bag &mdash; ${rs(price)}</button>
       </div>
     `;
 
@@ -360,8 +360,8 @@ function renderFinderResult() {
       <p class="finder-reason">${escapeHtml(match.reason)}</p>
       <p class="finder-notes-line">${escapeHtml(p.topNotes)} &rarr; ${escapeHtml(p.baseNotes)}</p>
       <div class="finder-cta-row">
-        <button type="button" class="btn btn-gold" id="finderAddBtn">Add 50 ml &mdash; ${rs(p.prices["50 ml"])}</button>
-        <button type="button" class="btn btn-outline" id="finderNotesBtn">Inspect Pyramid</button>
+        <button type="button" class="btn btn-solid-inv" id="finderAddBtn">Add 50 ml &mdash; ${rs(p.prices["50 ml"])}</button>
+        <button type="button" class="btn btn-outline-inv" id="finderNotesBtn">Inspect Pyramid</button>
       </div>
     </div>
   `;
