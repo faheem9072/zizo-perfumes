@@ -182,27 +182,14 @@
     const ih = img.naturalHeight;
 
     if (w < 768) {
-      // Mobile: place the 16:9 shell & ZIZO bottle cleanly in the center stage
-      // below the top headline and above the bottom frosted card, with feathered ocean edges
-      const drawW = w * 1.06;
-      const drawH = drawW * (ih / iw);
+      // Mobile: full-screen portrait cover using the 9:16 portrait video, keeping the shell & bottle centered
+      const coverScale = Math.max(w / iw, h / ih);
+      const safeScale = Math.min(coverScale, (w * 1.18) / iw);
+      const drawW = iw * safeScale;
+      const drawH = ih * safeScale;
       const dx = (w - drawW) * 0.5;
-      const dy = h * 0.47 - drawH * 0.5;
-
+      const dy = (h - drawH) * 0.5;
       ctx.drawImage(img, dx, dy, drawW, drawH);
-
-      const fadeH = Math.max(40, drawH * 0.24);
-      const topFade = ctx.createLinearGradient(0, dy, 0, dy + fadeH);
-      topFade.addColorStop(0, "#0F4A4C");
-      topFade.addColorStop(1, "rgba(15, 74, 76, 0)");
-      ctx.fillStyle = topFade;
-      ctx.fillRect(0, dy - 2, w, fadeH + 2);
-
-      const botFade = ctx.createLinearGradient(0, dy + drawH - fadeH, 0, dy + drawH);
-      botFade.addColorStop(0, "rgba(15, 74, 76, 0)");
-      botFade.addColorStop(1, "#0F4A4C");
-      ctx.fillStyle = botFade;
-      ctx.fillRect(0, dy + drawH - fadeH, w, fadeH + 4);
     } else {
       // Desktop: full-bleed widescreen cover across entire viewport
       const scale = Math.max(w / iw, h / ih);
