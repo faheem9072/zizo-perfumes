@@ -4,8 +4,8 @@
   --charcoal: #141414;
   --white: #ffffff;
   --white-soft: #f7f7f7;
-  --muted-dark: #555555;
-  --muted-light: rgba(255, 255, 255, 0.72);
+  --muted-dark: #2f2f2f;
+  --muted-light: rgba(255, 255, 255, 0.84);
   --border-dark: 1px solid rgba(0, 0, 0, 0.14);
   --border-dark-strong: 1px solid #000000;
   --border-light: 1px solid rgba(255, 255, 255, 0.2);
@@ -30,19 +30,20 @@ html {
 }
 
 body {
-  font-family: "Jost", system-ui, -apple-system, sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   background: var(--white);
   color: var(--black);
+  font-weight: 400;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
 h1, h2, h3, h4, .serif {
-  font-family: "Bodoni Moda", Georgia, serif;
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
 }
 
 .arabic {
@@ -144,11 +145,12 @@ button {
 }
 
 .desktop-nav a {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   color: var(--black);
-  opacity: 0.74;
+  opacity: 0.86;
   position: relative;
   padding: 0.35rem 0;
   transition: opacity var(--transition);
@@ -183,11 +185,12 @@ button {
 }
 
 .concierge-link {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   color: var(--black);
-  opacity: 0.75;
+  opacity: 0.86;
   transition: opacity var(--transition);
 }
 
@@ -306,7 +309,8 @@ button {
 }
 
 .mobile-nav a {
-  font-family: "Bodoni Moda", serif;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
   font-size: 1.65rem;
   color: var(--black);
 }
@@ -419,12 +423,13 @@ button {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.65rem;
-  padding: 0.38rem 0.95rem;
+  padding: 0.42rem 1rem;
   border: var(--border-dark-strong);
   border-radius: 999px;
   background: var(--white);
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--black);
   margin-bottom: 1.6rem;
@@ -444,21 +449,24 @@ button {
 }
 
 .hero h1 {
-  font-size: clamp(2.8rem, 5.4vw, 5rem);
+  font-size: clamp(2.65rem, 5vw, 4.55rem);
+  font-weight: 600;
   color: var(--black);
   margin-bottom: 1.35rem;
 }
 
 .hero h1 em {
   font-style: italic;
+  font-weight: 500;
 }
 
 .hero-sub {
-  max-width: 34rem;
-  font-size: 1.05rem;
+  max-width: 35rem;
+  font-size: 1.06rem;
   color: var(--muted-dark);
   margin-bottom: 2.2rem;
-  font-weight: 300;
+  font-weight: 400;
+  line-height: 1.7;
 }
 
 .hero-cta-row {
@@ -477,15 +485,16 @@ button {
 }
 
 .hero-metrics dt {
-  font-family: "Bodoni Moda", serif;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
   font-size: 1.35rem;
   color: var(--black);
 }
 
 .hero-metrics dd {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   color: var(--muted-dark);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
 }
 
 /* Hero Visual */
@@ -562,8 +571,8 @@ button {
 }
 
 .hero-caption-card strong {
-  font-family: "Bodoni Moda", serif;
-  font-weight: 500;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
   font-size: 1.05rem;
 }
 
@@ -637,7 +646,8 @@ button {
 
 .section-sub {
   color: var(--muted-dark);
-  font-weight: 300;
+  font-weight: 400;
+  font-size: 1rem;
 }
 
 /* Collection Grid — Pure White */
@@ -796,16 +806,17 @@ button {
 }
 
 .card-price {
-  font-family: "Bodoni Moda", serif;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
   font-size: 1.25rem;
   color: var(--black);
   white-space: nowrap;
 }
 
 .card-desc {
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   color: var(--muted-dark);
-  font-weight: 300;
+  font-weight: 400;
   margin-bottom: 0.95rem;
 }
 
@@ -938,12 +949,13 @@ button {
 }
 
 .bottle span {
-  font-family: "Bodoni Moda", serif;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
   background: var(--white);
   color: var(--black);
   padding: 0.25rem 0.65rem;
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
 }
 
 /* Interactive Scent Finder — Pure Black Contrast Band */
@@ -966,7 +978,7 @@ button {
 
 .finder-intro {
   color: var(--muted-light);
-  font-weight: 300;
+  font-weight: 400;
   margin-bottom: 1.8rem;
 }
 
@@ -1123,7 +1135,8 @@ button {
 }
 
 .pillar-num {
-  font-family: "Bodoni Moda", serif;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
   font-size: 1.25rem;
   color: var(--black);
   line-height: 1;
@@ -1176,9 +1189,10 @@ button {
 }
 
 .quote {
-  font-family: "Bodoni Moda", serif;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 500;
   font-size: 1.12rem;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--black);
 }
 
@@ -1248,9 +1262,10 @@ button {
 
 .footer-col h3 {
   font-size: 0.82rem;
-  font-family: "Jost", sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   color: var(--white);
   margin-bottom: 0.35rem;
 }
