@@ -140,28 +140,52 @@
     const iw = img.naturalWidth;
     const ih = img.naturalHeight;
 
-    // Keep the bottle/subject comfortably in view on narrow mobile screens and balanced on desktop
+    // Keep the pearl shell & ZIZO bottle in view on narrow screens; feather into ocean on desktop
     let drawW, drawH, dx, dy;
     if (w < 768) {
-      const scale = Math.min(w / iw, (h * 0.82) / ih);
-      drawW = iw * scale;
-      drawH = ih * scale;
+      const coverScale = Math.max(w / iw, h / ih);
+      const safeScale = Math.min(coverScale, (w * 1.16) / iw);
+      drawW = iw * safeScale;
+      drawH = ih * safeScale;
       dx = (w - drawW) * 0.5;
-      dy = (h - drawH) * 0.58;
+      dy = (h - drawH) * 0.5;
+      ctx.drawImage(img, dx, dy, drawW, drawH);
     } else {
-      const scale = Math.min((w * 0.52) / iw, (h * 0.88) / ih);
+      const scale = Math.min((w * 0.46) / iw, (h * 0.92) / ih);
       drawW = iw * scale;
       drawH = ih * scale;
       dx = w * 0.68 - drawW * 0.5;
       dy = (h - drawH) * 0.52;
-    }
 
-    // Soft pearl-ocean glow behind the frame
-    ctx.save();
-    ctx.shadowColor = "rgba(5, 25, 27, 0.55)";
-    ctx.shadowBlur = 42;
-    ctx.drawImage(img, dx, dy, drawW, drawH);
-    ctx.restore();
+      ctx.drawImage(img, dx, dy, drawW, drawH);
+
+      // Soft horizontal & vertical feather so frame blends seamlessly into the ocean canvas
+      const edgeFadeX = Math.max(48, drawW * 0.18);
+      const leftGrad = ctx.createLinearGradient(dx, 0, dx + edgeFadeX, 0);
+      leftGrad.addColorStop(0, "#0F4A4C");
+      leftGrad.addColorStop(1, "rgba(15, 74, 76, 0)");
+      ctx.fillStyle = leftGrad;
+      ctx.fillRect(dx - 2, dy - 2, edgeFadeX + 2, drawH + 4);
+
+      const rightGrad = ctx.createLinearGradient(dx + drawW - edgeFadeX, 0, dx + drawW, 0);
+      rightGrad.addColorStop(0, "rgba(15, 74, 76, 0)");
+      rightGrad.addColorStop(1, "#0F4A4C");
+      ctx.fillStyle = rightGrad;
+      ctx.fillRect(dx + drawW - edgeFadeX, dy - 2, edgeFadeX + 2, drawH + 4);
+
+      const edgeFadeY = Math.max(36, drawH * 0.1);
+      const topGrad = ctx.createLinearGradient(0, dy, 0, dy + edgeFadeY);
+      topGrad.addColorStop(0, "#0F4A4C");
+      topGrad.addColorStop(1, "rgba(15, 74, 76, 0)");
+      ctx.fillStyle = topGrad;
+      ctx.fillRect(dx - 2, dy - 2, drawW + 4, edgeFadeY + 2);
+
+      const botGrad = ctx.createLinearGradient(0, dy + drawH - edgeFadeY, 0, dy + drawH);
+      botGrad.addColorStop(0, "rgba(15, 74, 76, 0)");
+      botGrad.addColorStop(1, "#0F4A4C");
+      ctx.fillStyle = botGrad;
+      ctx.fillRect(dx - 2, dy + drawH - edgeFadeY, drawW + 4, edgeFadeY + 2);
+    }
   }
 
   // Preload frames with compact progress indicator
@@ -208,29 +232,30 @@
   function updateBeats(progress) {
     if (scrollBar) scrollBar.style.width = `${Math.round(progress * 100)}%`;
 
-    // Cross-fade 3 headlines cleanly across [0..0.82]
+    // Cross-fade 3 headlines in exact sync with the shell video:
+    // 0.00-0.20 closed shell | 0.18-0.45 shell opens | 0.43-0.70 sea horizon | 0.70+ underwater card
     const windows = [
-      [0.0, 0.28],
-      [0.26, 0.6],
-      [0.56, 0.84],
+      [0.0, 0.21],
+      [0.19, 0.46],
+      [0.44, 0.71],
     ];
 
     beats.forEach((el, idx) => {
       const [start, end] = windows[idx];
       let opacity = 0;
       if (idx === 0 && progress <= end) {
-        opacity = progress < end - 0.08 ? 1 : Math.max(0, (end - progress) / 0.08);
+        opacity = progress < end - 0.06 ? 1 : Math.max(0, (end - progress) / 0.06);
       } else if (progress >= start && progress <= end) {
-        const fadeIn = Math.min(1, (progress - start) / 0.08);
-        const fadeOut = Math.min(1, (end - progress) / 0.08);
+        const fadeIn = Math.min(1, (progress - start) / 0.06);
+        const fadeOut = Math.min(1, (end - progress) / 0.06);
         opacity = Math.min(fadeIn, fadeOut);
       }
       el.style.opacity = opacity.toFixed(3);
       el.style.transform = `translateY(${((1 - opacity) * 14).toFixed(1)}px)`;
     });
 
-    // Underwater frosted glass card appears around 0.78 -> 1.00
-    const uwProgress = Math.max(0, Math.min(1, (progress - 0.76) / 0.14));
+    // Underwater frosted glass card appears as bottle dives underwater (0.69 -> 0.82+)
+    const uwProgress = Math.max(0, Math.min(1, (progress - 0.69) / 0.13));
     uwCard.style.opacity = uwProgress.toFixed(3);
     uwCard.style.transform = `translateY(${((1 - uwProgress) * 28).toFixed(1)}px)`;
     uwCard.classList.toggle("is-visible", uwProgress > 0.35);

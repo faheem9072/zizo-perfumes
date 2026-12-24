@@ -17,9 +17,9 @@ window.ZIZO_CONFIG = {
   // Hero frame sequence paths (generated from hero.mp4)
   frames: {
     desktopDir: "frames/desktop",
-    desktopCount: 96,
+    desktopCount: 120,
     mobileDir: "frames/mobile",
-    mobileCount: 64,
+    mobileCount: 72,
     extension: "webp",
   },
 
