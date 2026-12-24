@@ -35,14 +35,37 @@
   );
   $("footerAddress").textContent = cfg.address;
 
-  // 3. Render All Products ("The collection": 2 cols mobile, 4 cols desktop)
+  // 3. Collection Filters & Products (2 cols mobile, 4 cols desktop)
+  let activeFilter = "All";
   const selectedSizes = Object.fromEntries(
     cfg.products.map((p) => [p.id, Object.keys(p.prices)[0]])
   );
 
+  function renderFilters() {
+    const types = ["All", ...new Set(cfg.products.map((p) => p.type))];
+    $("collectionFilters").innerHTML = types
+      .map(
+        (t) =>
+          `<button type="button" class="filter-pill ${t === activeFilter ? "is-on" : ""}" data-filter="${t}">${t}</button>`
+      )
+      .join("");
+  }
+
+  $("collectionFilters").addEventListener("click", (e) => {
+    const btn = e.target.closest(".filter-pill");
+    if (!btn) return;
+    activeFilter = btn.dataset.filter;
+    renderFilters();
+    renderProducts();
+  });
+
   function renderProducts() {
     const grid = $("productGrid");
-    grid.innerHTML = cfg.products
+    const list = cfg.products.filter(
+      (p) => activeFilter === "All" || p.type === activeFilter
+    );
+
+    grid.innerHTML = list
       .map((p) => {
         const size = selectedSizes[p.id];
         const price = p.prices[size];
@@ -52,6 +75,7 @@
             <div class="product-media">
               <img src="${p.image}" alt="ZIZO ${p.name} Extrait de Parfum" loading="lazy" decoding="async">
               <span class="product-type">${p.type}</span>
+              <span class="product-longevity">${p.longevity}</span>
             </div>
             <div class="product-body">
               <div class="product-head-row">
@@ -94,6 +118,7 @@
     );
   });
 
+  renderFilters();
   renderProducts();
 
   // 4. Canvas Frame Sequence Loader & 60fps Renderer
@@ -120,7 +145,7 @@
   }
 
   function drawOceanBackdrop(w, h) {
-    const grad = ctx.createRadialGradient(w * 0.62, h * 0.44, 20, w * 0.55, h * 0.5, Math.max(w, h) * 0.8);
+    const grad = ctx.createRadialGradient(w * 0.5, h * 0.48, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
     grad.addColorStop(0, "#2F7C78");
     grad.addColorStop(0.55, "#0F4A4C");
     grad.addColorStop(1, "#093234");
@@ -140,51 +165,36 @@
     const iw = img.naturalWidth;
     const ih = img.naturalHeight;
 
-    // Keep the pearl shell & ZIZO bottle in view on narrow screens; feather into ocean on desktop
-    let drawW, drawH, dx, dy;
     if (w < 768) {
-      const coverScale = Math.max(w / iw, h / ih);
-      const safeScale = Math.min(coverScale, (w * 1.16) / iw);
-      drawW = iw * safeScale;
-      drawH = ih * safeScale;
-      dx = (w - drawW) * 0.5;
-      dy = (h - drawH) * 0.5;
+      // Mobile: place the 16:9 shell & ZIZO bottle cleanly in the center stage
+      // below the top headline and above the bottom frosted card, with feathered ocean edges
+      const drawW = w * 1.06;
+      const drawH = drawW * (ih / iw);
+      const dx = (w - drawW) * 0.5;
+      const dy = h * 0.47 - drawH * 0.5;
+
       ctx.drawImage(img, dx, dy, drawW, drawH);
+
+      const fadeH = Math.max(40, drawH * 0.24);
+      const topFade = ctx.createLinearGradient(0, dy, 0, dy + fadeH);
+      topFade.addColorStop(0, "#0F4A4C");
+      topFade.addColorStop(1, "rgba(15, 74, 76, 0)");
+      ctx.fillStyle = topFade;
+      ctx.fillRect(0, dy - 2, w, fadeH + 2);
+
+      const botFade = ctx.createLinearGradient(0, dy + drawH - fadeH, 0, dy + drawH);
+      botFade.addColorStop(0, "rgba(15, 74, 76, 0)");
+      botFade.addColorStop(1, "#0F4A4C");
+      ctx.fillStyle = botFade;
+      ctx.fillRect(0, dy + drawH - fadeH, w, fadeH + 4);
     } else {
-      const scale = Math.min((w * 0.46) / iw, (h * 0.92) / ih);
-      drawW = iw * scale;
-      drawH = ih * scale;
-      dx = w * 0.68 - drawW * 0.5;
-      dy = (h - drawH) * 0.52;
-
+      // Desktop: full-bleed widescreen cover across entire viewport
+      const scale = Math.max(w / iw, h / ih);
+      const drawW = iw * scale;
+      const drawH = ih * scale;
+      const dx = (w - drawW) * 0.5;
+      const dy = (h - drawH) * 0.5;
       ctx.drawImage(img, dx, dy, drawW, drawH);
-
-      // Soft horizontal & vertical feather so frame blends seamlessly into the ocean canvas
-      const edgeFadeX = Math.max(48, drawW * 0.18);
-      const leftGrad = ctx.createLinearGradient(dx, 0, dx + edgeFadeX, 0);
-      leftGrad.addColorStop(0, "#0F4A4C");
-      leftGrad.addColorStop(1, "rgba(15, 74, 76, 0)");
-      ctx.fillStyle = leftGrad;
-      ctx.fillRect(dx - 2, dy - 2, edgeFadeX + 2, drawH + 4);
-
-      const rightGrad = ctx.createLinearGradient(dx + drawW - edgeFadeX, 0, dx + drawW, 0);
-      rightGrad.addColorStop(0, "rgba(15, 74, 76, 0)");
-      rightGrad.addColorStop(1, "#0F4A4C");
-      ctx.fillStyle = rightGrad;
-      ctx.fillRect(dx + drawW - edgeFadeX, dy - 2, edgeFadeX + 2, drawH + 4);
-
-      const edgeFadeY = Math.max(36, drawH * 0.1);
-      const topGrad = ctx.createLinearGradient(0, dy, 0, dy + edgeFadeY);
-      topGrad.addColorStop(0, "#0F4A4C");
-      topGrad.addColorStop(1, "rgba(15, 74, 76, 0)");
-      ctx.fillStyle = topGrad;
-      ctx.fillRect(dx - 2, dy - 2, drawW + 4, edgeFadeY + 2);
-
-      const botGrad = ctx.createLinearGradient(0, dy + drawH - edgeFadeY, 0, dy + drawH);
-      botGrad.addColorStop(0, "rgba(15, 74, 76, 0)");
-      botGrad.addColorStop(1, "#0F4A4C");
-      ctx.fillStyle = botGrad;
-      ctx.fillRect(dx - 2, dy + drawH - edgeFadeY, drawW + 4, edgeFadeY + 2);
     }
   }
 
@@ -201,7 +211,6 @@
       resizeCanvas();
     };
 
-    // Safety timeout so slow networks never stall entry
     const safetyTimer = setTimeout(finishPreload, 4500);
 
     for (let i = 0; i < frameCount; i++) {
@@ -226,14 +235,17 @@
 
   // 5. GSAP ScrollTrigger + Lenis Smooth Scrubbing
   const beats = [...document.querySelectorAll(".story-beat")];
+  const dots = [...document.querySelectorAll("#storyDots span")];
   const uwCard = $("underwaterCard");
   const scrollBar = $("scrollProgress");
 
   function updateBeats(progress) {
     if (scrollBar) scrollBar.style.width = `${Math.round(progress * 100)}%`;
 
-    // Cross-fade 3 headlines in exact sync with the shell video:
-    // 0.00-0.20 closed shell | 0.18-0.45 shell opens | 0.43-0.70 sea horizon | 0.70+ underwater card
+    // Sync beat indicator dots (4 stages)
+    const activeDot = progress < 0.2 ? 0 : progress < 0.45 ? 1 : progress < 0.7 ? 2 : 3;
+    dots.forEach((d, idx) => d.classList.toggle("is-on", idx === activeDot));
+
     const windows = [
       [0.0, 0.21],
       [0.19, 0.46],
@@ -254,7 +266,6 @@
       el.style.transform = `translateY(${((1 - opacity) * 14).toFixed(1)}px)`;
     });
 
-    // Underwater frosted glass card appears as bottle dives underwater (0.69 -> 0.82+)
     const uwProgress = Math.max(0, Math.min(1, (progress - 0.69) / 0.13));
     uwCard.style.opacity = uwProgress.toFixed(3);
     uwCard.style.transform = `translateY(${((1 - uwProgress) * 28).toFixed(1)}px)`;
