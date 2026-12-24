@@ -700,15 +700,45 @@ button {
   border-bottom: 1px solid rgba(255, 255, 255, 0.16);
 }
 
+.footer-logo-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
 .footer-logo {
   height: 110px;
   width: auto;
 }
 
+.footer-perfumer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(248, 217, 214, 0.35);
+}
+
+.footer-perfumer strong {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.35rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--shell-pink);
+}
+
+.footer-perfumer span {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+
 .footer-details {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.4rem;
+  gap: 1.5rem;
 }
 
 .footer-label {
@@ -720,10 +750,42 @@ button {
   margin-bottom: 0.25rem;
 }
 
+.footer-label-sp {
+  margin-top: 1rem;
+}
+
 .footer-block a,
 .footer-block p {
-  font-size: 0.96rem;
+  display: block;
+  font-size: 0.94rem;
   color: var(--white);
+  word-break: break-word;
+}
+
+.footer-sublink {
+  margin-top: 0.2rem;
+  font-size: 0.78rem !important;
+  color: var(--pale-blush) !important;
+  opacity: 0.88;
+}
+
+.footer-locations {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.footer-branch strong {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--pale-blush);
+  margin-bottom: 0.12rem;
+}
+
+.footer-branch p {
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .footer-block a:hover {

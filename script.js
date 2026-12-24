@@ -26,14 +26,30 @@
     );
   }
 
-  // 2. Populate Footer Details
+  // 2. Populate Footer Details from Visiting Card Config
   $("year").textContent = new Date().getFullYear();
+  $("footerPerfumerName").textContent = cfg.perfumerName;
+  $("footerPerfumerTitle").textContent = cfg.perfumerTitle;
   $("footerInstagram").href = cfg.instagramUrl;
   $("footerInstagram").textContent = cfg.instagramHandle;
   $("footerWhatsapp").href = waUrl(
     "Hello ZIZO Atelier, I would like fragrance details & ordering assistance."
   );
-  $("footerAddress").textContent = cfg.address;
+  $("footerWhatsapp").textContent = cfg.phoneDisplay;
+  $("footerPhone").href = `tel:${cfg.phoneDisplay.replace(/\s+/g, "")}`;
+  $("footerEmail").href = `mailto:${cfg.email}`;
+  $("footerEmail").textContent = cfg.email;
+
+  $("footerLocations").innerHTML = cfg.locations
+    .map(
+      (loc) => `
+        <div class="footer-branch">
+          <strong>${loc.name}</strong>
+          <p>${loc.address}</p>
+        </div>
+      `
+    )
+    .join("");
 
   // 3. Collection Filters & Products (2 cols mobile, 4 cols desktop)
   let activeFilter = "All";

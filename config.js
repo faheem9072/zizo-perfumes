@@ -5,10 +5,23 @@
 
 window.ZIZO_CONFIG = {
   brandName: "ZIZO — The Luxury Perfume",
-  whatsappNumber: "91XXXXXXXXXX", // Digits only with country code (e.g. "919876543210")
-  instagramHandle: "@zizo.perfumes",
+  perfumerName: "Harshad",
+  perfumerTitle: "Master Perfumer",
+  whatsappNumber: "916235333003", // Digits only with country code
+  phoneDisplay: "+91 6235 333 003",
+  email: "mohammedharshad04@gmail.com",
+  instagramHandle: "zizo.perfumes",
   instagramUrl: "https://instagram.com/zizo.perfumes",
-  address: "Kerala, India",
+  locations: [
+    {
+      name: "Perinthalmanna",
+      address: "Ground Floor, Ayisha Complex, Perinthalmanna, Malappuram, Kerala - 679 322",
+    },
+    {
+      name: "Mannarkkad",
+      address: "Al Fayeda Tower, opp. Municipal Bus Stand, Chandappadi, Mannarkkad, Kerala 678582",
+    },
+  ],
   freeShippingAbove: 1100,
 
   // Featured perfume shown on the underwater frosted glass card in the hero
