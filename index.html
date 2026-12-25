@@ -6,26 +6,20 @@
   <title>ZIZO — The Luxury Perfume | Ocean &amp; Pearl Collection</title>
   <meta name="description" content="ZIZO — The Luxury Perfume (عطر صنع في باريس). High-concentration Extrait de Parfum and artisanal attars crafted for warm days and velvet nights.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" as="image" href="assets/zizo-logo-horizontal-white.svg" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/zizo-logo-vertical-white.svg">
+  <link rel="preload" as="image" href="frames/mobile/frame_0001.webp" media="(max-width: 767px)" fetchpriority="high">
+  <link rel="preload" as="image" href="frames/desktop/frame_0001.webp" media="(min-width: 768px)" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=ocean8">
+  <link rel="stylesheet" href="style.css?v=ocean9">
 </head>
 <body>
-  <!-- Preloader -->
-  <div class="preloader" id="preloader" role="status" aria-live="polite">
-    <div class="preloader-inner">
-      <img src="assets/zizo-monogram-white.svg" alt="ZIZO" class="preloader-crest">
-      <p class="preloader-label">Preparing ZIZO Ocean Atelier</p>
-      <div class="preloader-bar"><span id="preloaderFill"></span></div>
-      <span class="preloader-pct" id="preloaderPct">0%</span>
-    </div>
-  </div>
-
   <!-- Top Navigation with Existing Logo & Small Pill Menu -->
   <header class="top-bar" id="topBar">
     <a href="#story" class="logo-link" aria-label="ZIZO The Luxury Perfume">
-      <img src="assets/zizo-logo-horizontal-white.svg" alt="ZIZO — The Luxury Perfume" class="site-logo">
+      <img src="assets/zizo-logo-horizontal-white.svg" alt="ZIZO — The Luxury Perfume" class="site-logo" fetchpriority="high" decoding="sync">
     </a>
 
     <nav class="pill-menu" aria-label="Primary navigation">
@@ -155,8 +149,8 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
-  <script src="config.js?v=ocean8" defer></script>
-  <script src="store.js?v=ocean8" defer></script>
-  <script src="script.js?v=ocean8" defer></script>
+  <script src="config.js?v=ocean9" defer></script>
+  <script src="store.js?v=ocean9" defer></script>
+  <script src="script.js?v=ocean9" defer></script>
 </body>
 </html>

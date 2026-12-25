@@ -129,7 +129,7 @@
         return `
           <article class="product-card" data-id="${p.id}">
             <div class="product-media">
-              <img src="${p.image}" alt="ZIZO ${p.name} Extrait de Parfum" loading="lazy" decoding="async">
+              <img src="${p.image}" alt="ZIZO ${p.name} Extrait de Parfum" decoding="async" fetchpriority="high">
               <span class="product-type">${p.type}</span>
               <span class="product-longevity">${p.longevity}</span>
             </div>
@@ -255,63 +255,58 @@
     }
   }
 
-  // Priority-first Full-HD preloader: opens fast on initial keyframes while remaining HD frames stream in
+  // Non-blocking Instant First-Frame + Throttled Background Queue (zero network starvation)
   function preloadFrames() {
-    const fill = $("preloaderFill");
-    const pctEl = $("preloaderPct");
-    const preloader = $("preloader");
+    const loadFrame = (i) =>
+      new Promise((resolve) => {
+        const img = new Image();
+        img.decoding = "async";
+        if (i === 0) img.fetchPriority = "high";
+        img.onload = () => {
+          frameReady[i] = true;
+          if (i === Math.round(currentFrameFloat) || i === 0) drawFrame(i);
+          resolve();
+        };
+        img.onerror = resolve;
+        const num = String(i + 1).padStart(4, "0");
+        img.src = `${frameDir}/frame_${num}.${cfg.frames.extension}`;
+        frames[i] = img;
+      });
 
-    // Prioritize every 6th keyframe + first 10 frames so instant scrubbing & entry are crisp right away
-    const priorityIndices = [];
-    const restIndices = [];
-    for (let i = 0; i < frameCount; i++) {
-      if (i < 10 || i % 6 === 0) priorityIndices.push(i);
-      else restIndices.push(i);
+    // Build keyframe-first queue: keyframes (every 6th) first, then in-between frames
+    const queue = [];
+    const seen = new Set([0]);
+    for (let i = 1; i < frameCount; i++) {
+      if (i % 6 === 0) {
+        seen.add(i);
+        queue.push(i);
+      }
+    }
+    for (let i = 1; i < frameCount; i++) {
+      if (!seen.has(i)) queue.push(i);
     }
 
-    let priorityDone = 0;
-    const finishPreload = () => {
-      if (preloader.classList.contains("is-done")) return;
-      preloader.classList.add("is-done");
-      resizeCanvas();
-    };
-
-    const safetyTimer = setTimeout(finishPreload, 3800);
-
-    const loadOne = (i, isPriority) => {
-      const img = new Image();
-      img.decoding = "async";
-      img.onload = () => {
-        frameReady[i] = true;
-        if (i === Math.round(currentFrameFloat)) drawFrame(i);
-        if (isPriority) {
-          priorityDone++;
-          const pct = Math.min(100, Math.round((priorityDone / priorityIndices.length) * 100));
-          if (fill) fill.style.width = `${pct}%`;
-          if (pctEl) pctEl.textContent = `${pct}%`;
-          if (priorityDone >= priorityIndices.length) {
-            clearTimeout(safetyTimer);
-            setTimeout(finishPreload, 140);
-            restIndices.forEach((idx) => loadOne(idx, false));
-          }
+    const startQueue = () => {
+      let cursor = 0;
+      const concurrency = 3; // Keep HTTP connections free for logos & product images
+      const worker = async () => {
+        while (cursor < queue.length) {
+          const idx = queue[cursor++];
+          await loadFrame(idx);
         }
       };
-      img.onerror = () => {
-        if (isPriority) {
-          priorityDone++;
-          if (priorityDone >= priorityIndices.length) {
-            clearTimeout(safetyTimer);
-            finishPreload();
-            restIndices.forEach((idx) => loadOne(idx, false));
-          }
-        }
-      };
-      const num = String(i + 1).padStart(4, "0");
-      img.src = `${frameDir}/frame_${num}.${cfg.frames.extension}`;
-      frames[i] = img;
+      for (let w = 0; w < concurrency; w++) worker();
     };
 
-    priorityIndices.forEach((idx) => loadOne(idx, true));
+    // Paint frame 0 immediately, then let logos & tiny WebP product images go before streaming rest
+    loadFrame(0).then(() => {
+      if (document.readyState === "complete") {
+        setTimeout(startQueue, 40);
+      } else {
+        window.addEventListener("load", () => setTimeout(startQueue, 40), { once: true });
+        setTimeout(startQueue, 600);
+      }
+    });
   }
 
   // ===== GSAP ScrollTrigger + Lenis Smooth Scrubbing =====
@@ -354,6 +349,7 @@
 
   function initScrollExperience() {
     window.addEventListener("resize", resizeCanvas, { passive: true });
+    resizeCanvas();
     preloadFrames();
 
     if (prefersReducedMotion || typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") {
@@ -362,10 +358,13 @@
 
     gsap.registerPlugin(ScrollTrigger);
 
+    // Use native hardware 60/120fps touch scrolling on mobile; smooth Lenis wheel on desktop
+    const isTouchDevice =
+      window.innerWidth < 768 || window.matchMedia("(pointer: coarse)").matches;
     let lenis = null;
-    if (typeof Lenis !== "undefined") {
+    if (!isTouchDevice && typeof Lenis !== "undefined") {
       lenis = new Lenis({
-        lerp: 0.085,
+        lerp: 0.14,
         smoothWheel: true,
       });
       lenis.on("scroll", ScrollTrigger.update);
@@ -373,8 +372,9 @@
       gsap.ticker.lagSmoothing(0);
     }
 
+    const frameLerp = isTouchDevice ? 0.48 : 0.26;
     gsap.ticker.add(() => {
-      currentFrameFloat += (targetFrameFloat - currentFrameFloat) * 0.22;
+      currentFrameFloat += (targetFrameFloat - currentFrameFloat) * frameLerp;
       const idx = Math.round(currentFrameFloat);
       if (idx !== lastDrawnIdx) {
         lastDrawnIdx = idx;

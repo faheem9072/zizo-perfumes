@@ -11,6 +11,7 @@ window.ZIZO_CONFIG = {
   email: "mohammedharshad04@gmail.com",
   instagramHandle: "zizo.perfumes",
   instagramUrl: "https://instagram.com/zizo.perfumes",
+  adminUserHash: "d841717cf352c603338ec6b22d325678695f24ac7cfec3e3f1fd5455c0e37581",
   adminPassHash: "1cf3d5d07ace5a21471ac7003d853fffa3d680178822fa48097b110b0b026084",
   locations: [
     {
@@ -53,9 +54,9 @@ window.ZIZO_CONFIG = {
   // Full-HD WebP frame sequence paths (generated from zizo_landscape.mp4 & zizo_vedio.mp4)
   frames: {
     desktopDir: "frames/desktop",
-    desktopCount: 96,
+    desktopCount: 72,
     mobileDir: "frames/mobile",
-    mobileCount: 72,
+    mobileCount: 48,
     extension: "webp",
   },
 

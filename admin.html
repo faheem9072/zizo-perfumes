@@ -9,20 +9,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=ocean8">
+  <link rel="stylesheet" href="admin.css?v=ocean9">
 </head>
 <body>
-  <!-- Password Gate (no password or hint exposed in DOM) -->
+  <!-- Credential Gate (no credentials or hints exposed in DOM) -->
   <div class="lock-gate" id="lockGate">
     <form class="lock-card" id="lockForm" autocomplete="off">
       <img src="assets/zizo-logo-vertical-white.svg" alt="ZIZO — The Luxury Perfume" class="lock-logo">
       <h1>Atelier Admin</h1>
-      <p>Private management console. Enter your password to continue.</p>
+      <p>Private management console. Enter your User ID and Password to continue.</p>
+      <label class="field">
+        <span>User ID</span>
+        <input type="text" id="adminUserInput" autocomplete="username" placeholder="Enter User ID" required>
+      </label>
       <label class="field">
         <span>Password</span>
-        <input type="password" id="adminPassInput" autocomplete="current-password" placeholder="Enter password" required>
+        <input type="password" id="adminPassInput" autocomplete="current-password" placeholder="Enter Password" required>
       </label>
-      <p class="pin-error" id="passError" hidden>Incorrect password.</p>
+      <p class="pin-error" id="passError" hidden>Incorrect User ID or Password.</p>
       <button type="submit" class="btn-pearl-solid btn-full">Unlock Console</button>
     </form>
   </div>
@@ -156,16 +160,18 @@
 
       <div class="admin-card" style="margin-top:1.25rem">
         <h3>Admin Security</h3>
-        <p class="card-desc">Update the password used to unlock this admin panel. Stored strictly as a SHA-256 hash.</p>
+        <p class="card-desc">Update the User ID or Password used to unlock this admin panel. Stored strictly as salted SHA-256 hashes.</p>
         <div class="form-grid" style="margin-top:0.75rem">
           <label class="field">
-            <span>New Password</span>
-            <input type="password" id="newAdminPassInput" autocomplete="new-password" placeholder="Minimum 6 characters">
+            <span>New User ID</span>
+            <input type="text" id="newAdminUserInput" autocomplete="username" placeholder="Leave blank to keep current">
           </label>
-          <div style="display:flex;align-items:flex-end">
-            <button type="button" class="btn-teal" id="updatePassBtn">Update Password</button>
-          </div>
+          <label class="field">
+            <span>New Password</span>
+            <input type="password" id="newAdminPassInput" autocomplete="new-password" placeholder="Minimum 6 characters (optional)">
+          </label>
         </div>
+        <button type="button" class="btn-teal" id="updatePassBtn" style="margin-top:0.85rem">Update Credentials</button>
       </div>
     </section>
 
@@ -213,8 +219,8 @@
 
   <div class="admin-toast" id="adminToast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=ocean8"></script>
-  <script src="store.js?v=ocean8"></script>
-  <script src="admin.js?v=ocean8"></script>
+  <script src="config.js?v=ocean9"></script>
+  <script src="store.js?v=ocean9"></script>
+  <script src="admin.js?v=ocean9"></script>
 </body>
 </html>

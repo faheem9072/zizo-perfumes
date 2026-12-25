@@ -88,16 +88,25 @@
     $("adminHeader").hidden = true;
     $("adminMain").hidden = true;
     $("lockGate").hidden = false;
+    $("adminUserInput").value = "";
     $("adminPassInput").value = "";
     $("passError").hidden = true;
   }
 
   $("lockForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    const entered = $("adminPassInput").value;
-    const expectedHash = state.adminPassHash;
-    if (expectedHash && sha256Hex(PASS_SALT + entered) === expectedHash) {
+    const enteredUser = $("adminUserInput").value.trim().toLowerCase();
+    const enteredPass = $("adminPassInput").value;
+    const expectedUserHash = state.adminUserHash;
+    const expectedPassHash = state.adminPassHash;
+    if (
+      expectedUserHash &&
+      expectedPassHash &&
+      sha256Hex(PASS_SALT + enteredUser) === expectedUserHash &&
+      sha256Hex(PASS_SALT + enteredPass) === expectedPassHash
+    ) {
       $("passError").hidden = true;
+      $("adminUserInput").value = "";
       $("adminPassInput").value = "";
       unlockConsole();
     } else {
@@ -543,14 +552,29 @@
   });
 
   $("updatePassBtn").addEventListener("click", () => {
+    const nextUser = $("newAdminUserInput").value.trim().toLowerCase();
     const nextPass = $("newAdminPassInput").value;
-    if (!nextPass || nextPass.length < 6) {
-      showToast("Password must be at least 6 characters.");
+    if (!nextUser && !nextPass) {
+      showToast("Enter a new User ID or Password.");
       return;
     }
-    state.adminPassHash = sha256Hex(PASS_SALT + nextPass);
-    $("newAdminPassInput").value = "";
-    saveState("Admin password updated (hashed securely).");
+    if (nextUser) {
+      if (nextUser.length < 3) {
+        showToast("User ID must be at least 3 characters.");
+        return;
+      }
+      state.adminUserHash = sha256Hex(PASS_SALT + nextUser);
+      $("newAdminUserInput").value = "";
+    }
+    if (nextPass) {
+      if (nextPass.length < 6) {
+        showToast("Password must be at least 6 characters.");
+        return;
+      }
+      state.adminPassHash = sha256Hex(PASS_SALT + nextPass);
+      $("newAdminPassInput").value = "";
+    }
+    saveState("Admin credentials updated (hashed securely).");
   });
 
   function renderAll() {
