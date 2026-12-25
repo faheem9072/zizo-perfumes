@@ -57,6 +57,83 @@ button {
   background: none;
 }
 
+/* Password Lock Gate */
+.lock-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: radial-gradient(circle at 50% 35%, var(--sea-teal) 0%, var(--deep-teal) 78%);
+}
+
+.lock-gate[hidden],
+.admin-header[hidden],
+.admin-main[hidden] {
+  display: none;
+}
+
+.lock-card {
+  width: min(400px, 94vw);
+  padding: 2rem 1.65rem;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(248, 217, 214, 0.45);
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  text-align: center;
+  box-shadow: 0 28px 60px rgba(5, 28, 30, 0.48);
+}
+
+.lock-logo {
+  height: 92px;
+  width: auto;
+  margin-inline: auto;
+}
+
+.lock-card h1 {
+  font-size: 2.15rem;
+}
+
+.lock-card p {
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.lock-card .field {
+  text-align: left;
+}
+
+.lock-card .field span {
+  color: var(--pale-blush);
+}
+
+.lock-card input {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(248, 217, 214, 0.48);
+  color: var(--white);
+  padding: 0.62rem 0.85rem;
+  border-radius: 10px;
+}
+
+.lock-card input::placeholder {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.pin-error {
+  color: #ffd5d8 !important;
+  font-weight: 500;
+}
+
+.btn-full {
+  width: 100%;
+}
+
 /* Header */
 .admin-header {
   position: sticky;

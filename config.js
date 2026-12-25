@@ -11,6 +11,7 @@ window.ZIZO_CONFIG = {
   email: "mohammedharshad04@gmail.com",
   instagramHandle: "zizo.perfumes",
   instagramUrl: "https://instagram.com/zizo.perfumes",
+  adminPassHash: "1cf3d5d07ace5a21471ac7003d853fffa3d680178822fa48097b110b0b026084",
   locations: [
     {
       name: "Perinthalmanna",

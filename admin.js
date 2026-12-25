@@ -2,7 +2,111 @@
   if (!window.ZIZO_STORE) return;
 
   const $ = (id) => document.getElementById(id);
+  const AUTH_SESSION_KEY = "zizo_atelier_auth_v1";
+  const PASS_SALT = "zizo-atelier-v1::";
   let state = window.ZIZO_STORE.get();
+
+  // Pure-JS SHA-256 so authentication works identically on https://, localhost, and file://
+  function sha256Hex(ascii) {
+    const rightRotate = (value, amount) => (value >>> amount) | (value << (32 - amount));
+    const mathPow = Math.pow;
+    const maxWord = mathPow(2, 32);
+    let result = "";
+    const words = [];
+    const utf8 = unescape(encodeURIComponent(ascii));
+    const asciiBitLength = utf8.length * 8;
+    const hash = (sha256Hex.h = sha256Hex.h || []);
+    const k = (sha256Hex.k = sha256Hex.k || []);
+    let primeCounter = k.length;
+    const isComposite = {};
+    for (let candidate = 2; primeCounter < 64; candidate++) {
+      if (!isComposite[candidate]) {
+        for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+        hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+      }
+    }
+    let msg = utf8 + "\x80";
+    while ((msg.length % 64) - 56) msg += "\x00";
+    for (let i = 0; i < msg.length; i++) {
+      const j = msg.charCodeAt(i);
+      if (j >> 8) return "";
+      words[i >> 2] |= j << (((3 - i) % 4) * 8);
+    }
+    words[words.length] = (asciiBitLength / maxWord) | 0;
+    words[words.length] = asciiBitLength;
+    const hCopy = hash.slice(0);
+    for (let j = 0; j < words.length; ) {
+      const w = words.slice(j, (j += 16));
+      const oldHash = hCopy.slice(0);
+      for (let i = 0; i < 64; i++) {
+        const w15 = w[i - 15];
+        const w2 = w[i - 2];
+        const a = hCopy[0];
+        const e = hCopy[4];
+        const temp1 =
+          hCopy[7] +
+          (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+          ((e & hCopy[5]) ^ (~e & hCopy[6])) +
+          k[i] +
+          (w[i] =
+            i < 16
+              ? w[i]
+              : (w[i - 16] +
+                  (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                  w[i - 7] +
+                  (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+                0);
+        const temp2 =
+          (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+          ((a & hCopy[1]) ^ (a & hCopy[2]) ^ (hCopy[1] & hCopy[2]));
+        hCopy.unshift((temp1 + temp2) | 0);
+        hCopy.pop();
+        hCopy[4] = (hCopy[4] + temp1) | 0;
+      }
+      for (let i = 0; i < 8; i++) hCopy[i] = (hCopy[i] + oldHash[i]) | 0;
+    }
+    for (let i = 0; i < 8; i++) {
+      for (let j = 3; j + 1; j--) {
+        const b = (hCopy[i] >> (j * 8)) & 255;
+        result += (b < 16 ? 0 : "") + b.toString(16);
+      }
+    }
+    return result;
+  }
+
+  function unlockConsole() {
+    sessionStorage.setItem(AUTH_SESSION_KEY, "1");
+    $("lockGate").hidden = true;
+    $("adminHeader").hidden = false;
+    $("adminMain").hidden = false;
+    renderAll();
+  }
+
+  function lockConsole() {
+    sessionStorage.removeItem(AUTH_SESSION_KEY);
+    $("adminHeader").hidden = true;
+    $("adminMain").hidden = true;
+    $("lockGate").hidden = false;
+    $("adminPassInput").value = "";
+    $("passError").hidden = true;
+  }
+
+  $("lockForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const entered = $("adminPassInput").value;
+    const expectedHash = state.adminPassHash;
+    if (expectedHash && sha256Hex(PASS_SALT + entered) === expectedHash) {
+      $("passError").hidden = true;
+      $("adminPassInput").value = "";
+      unlockConsole();
+    } else {
+      $("passError").hidden = false;
+      $("adminPassInput").focus();
+    }
+  });
+
+  $("lockBtn").addEventListener("click", lockConsole);
 
   function showToast(msg) {
     const t = $("adminToast");
@@ -438,6 +542,17 @@
     }
   });
 
+  $("updatePassBtn").addEventListener("click", () => {
+    const nextPass = $("newAdminPassInput").value;
+    if (!nextPass || nextPass.length < 6) {
+      showToast("Password must be at least 6 characters.");
+      return;
+    }
+    state.adminPassHash = sha256Hex(PASS_SALT + nextPass);
+    $("newAdminPassInput").value = "";
+    saveState("Admin password updated (hashed securely).");
+  });
+
   function renderAll() {
     renderProductsEditor();
     renderStoryEditor();
@@ -446,5 +561,7 @@
     updateStatusBadge();
   }
 
-  renderAll();
+  if (sessionStorage.getItem(AUTH_SESSION_KEY) === "1") {
+    unlockConsole();
+  }
 })();

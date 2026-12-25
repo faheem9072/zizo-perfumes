@@ -3,20 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
   <title>ZIZO Atelier Admin — Manage Collection &amp; Details</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=ocean7">
+  <link rel="stylesheet" href="admin.css?v=ocean8">
 </head>
 <body>
-  <header class="admin-header">
+  <!-- Password Gate (no password or hint exposed in DOM) -->
+  <div class="lock-gate" id="lockGate">
+    <form class="lock-card" id="lockForm" autocomplete="off">
+      <img src="assets/zizo-logo-vertical-white.svg" alt="ZIZO — The Luxury Perfume" class="lock-logo">
+      <h1>Atelier Admin</h1>
+      <p>Private management console. Enter your password to continue.</p>
+      <label class="field">
+        <span>Password</span>
+        <input type="password" id="adminPassInput" autocomplete="current-password" placeholder="Enter password" required>
+      </label>
+      <p class="pin-error" id="passError" hidden>Incorrect password.</p>
+      <button type="submit" class="btn-pearl-solid btn-full">Unlock Console</button>
+    </form>
+  </div>
+
+  <header class="admin-header" id="adminHeader" hidden>
     <div class="admin-header-inner">
       <div class="admin-brand">
-        <a href="index.html" aria-label="Back to ZIZO Website">
-          <img src="assets/zizo-logo-horizontal-white.svg" alt="ZIZO — The Luxury Perfume" class="admin-logo">
-        </a>
+        <img src="assets/zizo-logo-horizontal-white.svg" alt="ZIZO — The Luxury Perfume" class="admin-logo">
         <span class="admin-badge">Atelier Admin</span>
       </div>
 
@@ -24,11 +38,12 @@
         <span class="sync-status" id="syncStatus">Synced</span>
         <a href="index.html" class="btn-ghost" target="_blank" rel="noopener">View Website &nearr;</a>
         <button type="button" class="btn-pearl-solid" id="saveAllBtn">Save Changes</button>
+        <button type="button" class="btn-ghost" id="lockBtn">Lock</button>
       </div>
     </div>
   </header>
 
-  <main class="admin-main">
+  <main class="admin-main" id="adminMain" hidden>
     <section class="admin-hero-banner">
       <div>
         <span class="kicker">ZIZO Dynamic Studio &bull; <span class="arabic" lang="ar" dir="rtl">عطر صنع في باريس</span></span>
@@ -138,6 +153,20 @@
         </div>
         <div id="locationsEditor" class="locations-editor"></div>
       </div>
+
+      <div class="admin-card" style="margin-top:1.25rem">
+        <h3>Admin Security</h3>
+        <p class="card-desc">Update the password used to unlock this admin panel. Stored strictly as a SHA-256 hash.</p>
+        <div class="form-grid" style="margin-top:0.75rem">
+          <label class="field">
+            <span>New Password</span>
+            <input type="password" id="newAdminPassInput" autocomplete="new-password" placeholder="Minimum 6 characters">
+          </label>
+          <div style="display:flex;align-items:flex-end">
+            <button type="button" class="btn-teal" id="updatePassBtn">Update Password</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Tab 4: Publish & Backup -->
@@ -184,8 +213,8 @@
 
   <div class="admin-toast" id="adminToast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=ocean7"></script>
-  <script src="store.js?v=ocean7"></script>
-  <script src="admin.js?v=ocean7"></script>
+  <script src="config.js?v=ocean8"></script>
+  <script src="store.js?v=ocean8"></script>
+  <script src="admin.js?v=ocean8"></script>
 </body>
 </html>
