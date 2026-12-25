@@ -1,6 +1,5 @@
 // =====================================================================
-// ZIZO — Easy Store Configuration
-// Edit your WhatsApp number, Instagram, Address, and Products below.
+// ZIZO — Store Configuration (Editable directly OR via admin.html)
 // =====================================================================
 
 window.ZIZO_CONFIG = {
@@ -27,16 +26,39 @@ window.ZIZO_CONFIG = {
   // Featured perfume shown on the underwater frosted glass card in the hero
   heroProductId: "sea-breeze",
 
-  // Hero frame sequence paths (generated from hero.mp4)
+  // Story headlines synced with the hero ocean & shell video
+  story: [
+    {
+      kicker: "I • Closed Shell",
+      title: "A tide you can wear.",
+      subtitle: "Long-lasting Parisian-formulated extrait de parfum, sealed until the shore calls.",
+    },
+    {
+      kicker: "II • Pearl Awakening",
+      title: "Opened by the sea.",
+      subtitle: "Luminous bergamot, warm ambergris, and smoked woods rising with the surf.",
+    },
+    {
+      kicker: "III • Sea Horizon",
+      title: "Stay where it is quiet.",
+      subtitle: "Crafted for warm Indian afternoons and tranquil coastal nights.",
+    },
+  ],
+
+  collectionTitle: "The collection",
+  collectionSubtitle:
+    "All signature ZIZO fragrances — crafted with high-concentration French perfume oils and sealed for safe pan-India delivery.",
+
+  // Full-HD WebP frame sequence paths (generated from zizo_landscape.mp4 & zizo_vedio.mp4)
   frames: {
     desktopDir: "frames/desktop",
-    desktopCount: 120,
+    desktopCount: 96,
     mobileDir: "frames/mobile",
     mobileCount: 72,
     extension: "webp",
   },
 
-  // Existing ZIZO product catalog (compressed WebP bottle photos)
+  // Existing ZIZO product catalog
   products: [
     {
       id: "royal-oud",

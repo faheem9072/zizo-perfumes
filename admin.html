@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZIZO Atelier Admin — Manage Collection &amp; Details</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css?v=ocean7">
+</head>
+<body>
+  <header class="admin-header">
+    <div class="admin-header-inner">
+      <div class="admin-brand">
+        <a href="index.html" aria-label="Back to ZIZO Website">
+          <img src="assets/zizo-logo-horizontal-white.svg" alt="ZIZO — The Luxury Perfume" class="admin-logo">
+        </a>
+        <span class="admin-badge">Atelier Admin</span>
+      </div>
+
+      <div class="admin-header-actions">
+        <span class="sync-status" id="syncStatus">Synced</span>
+        <a href="index.html" class="btn-ghost" target="_blank" rel="noopener">View Website &nearr;</a>
+        <button type="button" class="btn-pearl-solid" id="saveAllBtn">Save Changes</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <section class="admin-hero-banner">
+      <div>
+        <span class="kicker">ZIZO Dynamic Studio &bull; <span class="arabic" lang="ar" dir="rtl">عطر صنع في باريس</span></span>
+        <h1>Manage Fragrances, Photos &amp; Atelier Details</h1>
+        <p>Changes saved here update the main ZIZO website automatically. You can also export or publish <code>config.js</code> straight to GitHub for all public visitors.</p>
+      </div>
+      <div class="admin-stats" id="adminStats"></div>
+    </section>
+
+    <nav class="admin-tabs" role="tablist" aria-label="Admin Sections">
+      <button type="button" class="tab-pill is-on" data-tab="products">Perfumes &amp; Photos</button>
+      <button type="button" class="tab-pill" data-tab="story">Hero &amp; Story</button>
+      <button type="button" class="tab-pill" data-tab="contact">Contact &amp; Boutiques</button>
+      <button type="button" class="tab-pill" data-tab="sync">Publish &amp; Backup</button>
+    </nav>
+
+    <!-- Tab 1: Products & Photos -->
+    <section class="tab-panel is-on" id="tab-products">
+      <div class="panel-head">
+        <div>
+          <h2>Collection &amp; Bottle Photos</h2>
+          <p>Upload new photos, adjust 50 ml / 100 ml prices, edit notes, or choose which perfume appears in the underwater hero card.</p>
+        </div>
+        <button type="button" class="btn-teal" id="addProductBtn">+ Add Fragrance</button>
+      </div>
+
+      <div class="admin-product-list" id="adminProductList"></div>
+    </section>
+
+    <!-- Tab 2: Hero & Story -->
+    <section class="tab-panel" id="tab-story">
+      <div class="panel-head">
+        <div>
+          <h2>Hero Story Headlines &amp; Collection Intro</h2>
+          <p>Customize the 3 scroll-synced headlines that cross-fade over the pearl shell ocean video.</p>
+        </div>
+      </div>
+
+      <div class="story-editor-grid" id="storyEditorGrid"></div>
+
+      <div class="admin-card" style="margin-top:1.25rem">
+        <h3>Collection Section Header</h3>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Heading</span>
+            <input type="text" id="collectionTitleInput">
+          </label>
+          <label class="field">
+            <span>Subtitle</span>
+            <input type="text" id="collectionSubtitleInput">
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Contact & Boutiques -->
+    <section class="tab-panel" id="tab-contact">
+      <div class="panel-head">
+        <div>
+          <h2>Master Perfumer, WhatsApp &amp; Boutiques</h2>
+          <p>Updates all WhatsApp order buttons, phone links, email, Instagram, and footer addresses.</p>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <h3>Brand &amp; Direct Contact</h3>
+        <div class="form-grid-3">
+          <label class="field">
+            <span>Master Perfumer Name</span>
+            <input type="text" id="perfumerNameInput">
+          </label>
+          <label class="field">
+            <span>Role / Title</span>
+            <input type="text" id="perfumerTitleInput">
+          </label>
+          <label class="field">
+            <span>Free Shipping Above (₹)</span>
+            <input type="number" id="freeShippingInput" min="0">
+          </label>
+          <label class="field">
+            <span>WhatsApp Digits (no +)</span>
+            <input type="text" id="whatsappNumberInput" placeholder="916235333003">
+          </label>
+          <label class="field">
+            <span>Phone Display</span>
+            <input type="text" id="phoneDisplayInput" placeholder="+91 6235 333 003">
+          </label>
+          <label class="field">
+            <span>Email Address</span>
+            <input type="email" id="emailInput">
+          </label>
+          <label class="field">
+            <span>Instagram Handle</span>
+            <input type="text" id="instagramHandleInput">
+          </label>
+          <label class="field">
+            <span>Instagram URL</span>
+            <input type="url" id="instagramUrlInput">
+          </label>
+        </div>
+      </div>
+
+      <div class="admin-card" style="margin-top:1.25rem">
+        <div class="card-head-inline">
+          <h3>Boutique Locations</h3>
+          <button type="button" class="btn-teal-outline" id="addLocationBtn">+ Add Boutique</button>
+        </div>
+        <div id="locationsEditor" class="locations-editor"></div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Publish & Backup -->
+    <section class="tab-panel" id="tab-sync">
+      <div class="panel-head">
+        <div>
+          <h2>Publish Worldwide &amp; Backups</h2>
+          <p>Saves sync automatically in this browser. To make edits live for every visitor on GitHub Pages, publish or download <code>config.js</code>.</p>
+        </div>
+      </div>
+
+      <div class="sync-grid">
+        <div class="admin-card">
+          <h3>1. Download Updated <code>config.js</code></h3>
+          <p class="card-desc">Generates a complete <code>config.js</code> with all edited products, compressed uploaded images, and contact details.</p>
+          <button type="button" class="btn-teal" id="downloadConfigBtn">Download config.js</button>
+        </div>
+
+        <div class="admin-card">
+          <h3>2. Direct GitHub Publish (Optional)</h3>
+          <p class="card-desc">Commit updated <code>config.js</code> straight to <code>faheem9072/zizo-perfumes</code> (<code>main</code>) from your browser.</p>
+          <label class="field">
+            <span>GitHub Personal Access Token (repo scope)</span>
+            <input type="password" id="ghTokenInput" placeholder="ghp_...">
+          </label>
+          <button type="button" class="btn-teal" id="publishGithubBtn" style="margin-top:0.75rem">Publish Live to GitHub</button>
+        </div>
+
+        <div class="admin-card">
+          <h3>3. JSON Backup &amp; Reset</h3>
+          <p class="card-desc">Export or restore your store data as JSON, or reset back to the repository defaults.</p>
+          <div class="btn-row">
+            <button type="button" class="btn-teal-outline" id="exportJsonBtn">Export JSON</button>
+            <label class="btn-teal-outline file-label">
+              Import JSON
+              <input type="file" id="importJsonInput" accept="application/json" hidden>
+            </label>
+            <button type="button" class="btn-danger" id="resetDefaultBtn">Reset Defaults</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="admin-toast" id="adminToast" role="status" aria-live="polite"></div>
+
+  <script src="config.js?v=ocean7"></script>
+  <script src="store.js?v=ocean7"></script>
+  <script src="admin.js?v=ocean7"></script>
+</body>
+</html>

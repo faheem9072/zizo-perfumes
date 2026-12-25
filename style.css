@@ -805,6 +805,28 @@ button {
   color: rgba(255, 255, 255, 0.82);
 }
 
+.footer-bottom-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.footer-admin-link {
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(248, 217, 214, 0.35);
+  color: var(--pale-blush);
+  transition: background var(--ease), color var(--ease);
+}
+
+.footer-admin-link:hover {
+  background: var(--pale-blush);
+  color: var(--deep-teal);
+}
+
 .footer-bottom .arabic {
   font-size: 1rem;
   color: var(--pale-blush);

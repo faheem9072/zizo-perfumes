@@ -1,64 +1,104 @@
 (() => {
-  const cfg = window.ZIZO_CONFIG;
-  if (!cfg) return;
+  if (!window.ZIZO_STORE && !window.ZIZO_CONFIG) return;
 
   const $ = (id) => document.getElementById(id);
   const rs = (n) => "₹" + Number(n).toLocaleString("en-IN");
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  let cfg = window.ZIZO_STORE ? window.ZIZO_STORE.get() : window.ZIZO_CONFIG;
+  let activeFilter = "All";
+  let selectedSizes = {};
+
   const waUrl = (message) =>
     `https://wa.me/${cfg.whatsappNumber}?text=${encodeURIComponent(message)}`;
 
-  // 1. Populate Underwater Hero Frosted Card
-  const heroProduct =
-    cfg.products.find((p) => p.id === cfg.heroProductId) || cfg.products[0];
-  if (heroProduct) {
-    const defaultSize = Object.keys(heroProduct.prices)[0];
-    $("uwImage").src = heroProduct.image;
-    $("uwImage").alt = `ZIZO ${heroProduct.name}`;
-    $("uwBadge").textContent = `${heroProduct.concentration} • Signature Tide`;
-    $("uwName").textContent = heroProduct.name;
-    $("uwNotes").textContent = heroProduct.notes;
-    $("uwSize").textContent = `${defaultSize} Crystal Flacon`;
-    $("uwPrice").textContent = rs(heroProduct.prices[defaultSize]);
-    $("uwOrderBtn").href = waUrl(
-      `Hello ZIZO, I would like to order ${heroProduct.name} (${defaultSize}) — ${rs(heroProduct.prices[defaultSize])}.`
-    );
+  function syncSizes() {
+    const next = {};
+    cfg.products.forEach((p) => {
+      const keys = Object.keys(p.prices || {});
+      const prev = selectedSizes[p.id];
+      next[p.id] = prev && keys.includes(prev) ? prev : keys[0] || "50 ml";
+    });
+    selectedSizes = next;
   }
 
-  // 2. Populate Footer Details from Visiting Card Config
-  $("year").textContent = new Date().getFullYear();
-  $("footerPerfumerName").textContent = cfg.perfumerName;
-  $("footerPerfumerTitle").textContent = cfg.perfumerTitle;
-  $("footerInstagram").href = cfg.instagramUrl;
-  $("footerInstagram").textContent = cfg.instagramHandle;
-  $("footerWhatsapp").href = waUrl(
-    "Hello ZIZO Atelier, I would like fragrance details & ordering assistance."
-  );
-  $("footerWhatsapp").textContent = cfg.phoneDisplay;
-  $("footerPhone").href = `tel:${cfg.phoneDisplay.replace(/\s+/g, "")}`;
-  $("footerEmail").href = `mailto:${cfg.email}`;
-  $("footerEmail").textContent = cfg.email;
+  function applyDynamicContent() {
+    cfg = window.ZIZO_STORE ? window.ZIZO_STORE.get() : window.ZIZO_CONFIG;
+    syncSizes();
 
-  $("footerLocations").innerHTML = cfg.locations
-    .map(
-      (loc) => `
-        <div class="footer-branch">
-          <strong>${loc.name}</strong>
-          <p>${loc.address}</p>
-        </div>
-      `
-    )
-    .join("");
+    // Story headlines & collection header
+    if (Array.isArray(cfg.story) && cfg.story.length >= 3) {
+      $("beat0Kicker").textContent = cfg.story[0].kicker;
+      $("beat0Title").textContent = cfg.story[0].title;
+      $("beat0Sub").textContent = cfg.story[0].subtitle;
+      $("beat1Kicker").textContent = cfg.story[1].kicker;
+      $("beat1Title").textContent = cfg.story[1].title;
+      $("beat1Sub").textContent = cfg.story[1].subtitle;
+      $("beat2Kicker").textContent = cfg.story[2].kicker;
+      $("beat2Title").textContent = cfg.story[2].title;
+      $("beat2Sub").textContent = cfg.story[2].subtitle;
+    }
 
-  // 3. Collection Filters & Products (2 cols mobile, 4 cols desktop)
-  let activeFilter = "All";
-  const selectedSizes = Object.fromEntries(
-    cfg.products.map((p) => [p.id, Object.keys(p.prices)[0]])
-  );
+    if ($("collectionKicker")) {
+      $("collectionKicker").textContent = `Parisian Atelier • Free Shipping Above ${rs(cfg.freeShippingAbove || 1100)}`;
+    }
+    if ($("collectionTitle") && cfg.collectionTitle) {
+      $("collectionTitle").textContent = cfg.collectionTitle;
+    }
+    if ($("collectionSubtitle") && cfg.collectionSubtitle) {
+      $("collectionSubtitle").textContent = cfg.collectionSubtitle;
+    }
+
+    // Underwater hero card
+    const heroProduct =
+      cfg.products.find((p) => p.id === cfg.heroProductId) || cfg.products[0];
+    if (heroProduct) {
+      const defaultSize = Object.keys(heroProduct.prices)[0] || "50 ml";
+      const price = heroProduct.prices[defaultSize] || 0;
+      $("uwImage").src = heroProduct.image;
+      $("uwImage").alt = `ZIZO ${heroProduct.name}`;
+      $("uwBadge").textContent = `${heroProduct.concentration} • Signature Tide`;
+      $("uwName").textContent = heroProduct.name;
+      $("uwNotes").textContent = heroProduct.notes;
+      $("uwSize").textContent = `${defaultSize} Crystal Flacon`;
+      $("uwPrice").textContent = rs(price);
+      $("uwOrderBtn").href = waUrl(
+        `Hello ZIZO, I would like to order ${heroProduct.name} (${defaultSize}) — ${rs(price)}.`
+      );
+    }
+
+    // Footer details
+    $("year").textContent = new Date().getFullYear();
+    $("footerPerfumerName").textContent = cfg.perfumerName;
+    $("footerPerfumerTitle").textContent = cfg.perfumerTitle;
+    $("footerInstagram").href = cfg.instagramUrl;
+    $("footerInstagram").textContent = cfg.instagramHandle;
+    $("footerWhatsapp").href = waUrl(
+      "Hello ZIZO Atelier, I would like fragrance details & ordering assistance."
+    );
+    $("footerWhatsapp").textContent = cfg.phoneDisplay;
+    $("footerPhone").href = `tel:${cfg.phoneDisplay.replace(/\s+/g, "")}`;
+    $("footerEmail").href = `mailto:${cfg.email}`;
+    $("footerEmail").textContent = cfg.email;
+
+    $("footerLocations").innerHTML = (cfg.locations || [])
+      .map(
+        (loc) => `
+          <div class="footer-branch">
+            <strong>${loc.name}</strong>
+            <p>${loc.address}</p>
+          </div>
+        `
+      )
+      .join("");
+
+    renderFilters();
+    renderProducts();
+  }
 
   function renderFilters() {
     const types = ["All", ...new Set(cfg.products.map((p) => p.type))];
+    if (!types.includes(activeFilter)) activeFilter = "All";
     $("collectionFilters").innerHTML = types
       .map(
         (t) =>
@@ -134,16 +174,19 @@
     );
   });
 
-  renderFilters();
-  renderProducts();
+  applyDynamicContent();
+  if (window.ZIZO_STORE) {
+    window.ZIZO_STORE.subscribe(() => applyDynamicContent());
+  }
 
-  // 4. Canvas Frame Sequence Loader & 60fps Renderer
+  // ===== Full-HD Canvas Frame Sequence Loader & 60fps Renderer =====
   const canvas = $("heroCanvas");
   const ctx = canvas.getContext("2d", { alpha: false });
   const isMobile = window.innerWidth < 768;
   const frameDir = isMobile ? cfg.frames.mobileDir : cfg.frames.desktopDir;
   const frameCount = isMobile ? cfg.frames.mobileCount : cfg.frames.desktopCount;
   const frames = new Array(frameCount);
+  const frameReady = new Array(frameCount).fill(false);
 
   let currentFrameFloat = 0;
   let targetFrameFloat = 0;
@@ -156,6 +199,8 @@
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     lastDrawnIdx = -1;
     drawFrame(Math.round(currentFrameFloat));
   }
@@ -169,9 +214,18 @@
     ctx.fillRect(0, 0, w, h);
   }
 
+  function findNearestReadyFrame(idx) {
+    if (frameReady[idx]) return frames[idx];
+    for (let d = 1; d < frameCount; d++) {
+      if (idx - d >= 0 && frameReady[idx - d]) return frames[idx - d];
+      if (idx + d < frameCount && frameReady[idx + d]) return frames[idx + d];
+    }
+    return frames[0];
+  }
+
   function drawFrame(idx) {
     const safeIdx = Math.max(0, Math.min(frameCount - 1, idx));
-    const img = frames[safeIdx] || frames.find(Boolean);
+    const img = findNearestReadyFrame(safeIdx);
     const w = window.innerWidth;
     const h = window.innerHeight;
 
@@ -182,7 +236,7 @@
     const ih = img.naturalHeight;
 
     if (w < 768) {
-      // Mobile: full-screen portrait cover using the 9:16 portrait video, keeping the shell & bottle centered
+      // Mobile: full-screen HD 9:16 portrait cover keeping shell & ZIZO bottle centered
       const coverScale = Math.max(w / iw, h / ih);
       const safeScale = Math.min(coverScale, (w * 1.18) / iw);
       const drawW = iw * safeScale;
@@ -191,7 +245,7 @@
       const dy = (h - drawH) * 0.5;
       ctx.drawImage(img, dx, dy, drawW, drawH);
     } else {
-      // Desktop: full-bleed widescreen cover across entire viewport
+      // Desktop: full-bleed HD 16:9 widescreen cover
       const scale = Math.max(w / iw, h / ih);
       const drawW = iw * scale;
       const drawH = ih * scale;
@@ -201,42 +255,66 @@
     }
   }
 
-  // Preload frames with compact progress indicator
+  // Priority-first Full-HD preloader: opens fast on initial keyframes while remaining HD frames stream in
   function preloadFrames() {
-    let loaded = 0;
     const fill = $("preloaderFill");
     const pctEl = $("preloaderPct");
     const preloader = $("preloader");
 
+    // Prioritize every 6th keyframe + first 10 frames so instant scrubbing & entry are crisp right away
+    const priorityIndices = [];
+    const restIndices = [];
+    for (let i = 0; i < frameCount; i++) {
+      if (i < 10 || i % 6 === 0) priorityIndices.push(i);
+      else restIndices.push(i);
+    }
+
+    let priorityDone = 0;
     const finishPreload = () => {
       if (preloader.classList.contains("is-done")) return;
       preloader.classList.add("is-done");
       resizeCanvas();
     };
 
-    const safetyTimer = setTimeout(finishPreload, 4500);
+    const safetyTimer = setTimeout(finishPreload, 3800);
 
-    for (let i = 0; i < frameCount; i++) {
+    const loadOne = (i, isPriority) => {
       const img = new Image();
       img.decoding = "async";
-      img.onload = img.onerror = () => {
-        loaded++;
-        const pct = Math.round((loaded / frameCount) * 100);
-        if (fill) fill.style.width = `${pct}%`;
-        if (pctEl) pctEl.textContent = `${pct}%`;
-        if (i === 0) drawFrame(0);
-        if (loaded >= frameCount) {
-          clearTimeout(safetyTimer);
-          setTimeout(finishPreload, 160);
+      img.onload = () => {
+        frameReady[i] = true;
+        if (i === Math.round(currentFrameFloat)) drawFrame(i);
+        if (isPriority) {
+          priorityDone++;
+          const pct = Math.min(100, Math.round((priorityDone / priorityIndices.length) * 100));
+          if (fill) fill.style.width = `${pct}%`;
+          if (pctEl) pctEl.textContent = `${pct}%`;
+          if (priorityDone >= priorityIndices.length) {
+            clearTimeout(safetyTimer);
+            setTimeout(finishPreload, 140);
+            restIndices.forEach((idx) => loadOne(idx, false));
+          }
+        }
+      };
+      img.onerror = () => {
+        if (isPriority) {
+          priorityDone++;
+          if (priorityDone >= priorityIndices.length) {
+            clearTimeout(safetyTimer);
+            finishPreload();
+            restIndices.forEach((idx) => loadOne(idx, false));
+          }
         }
       };
       const num = String(i + 1).padStart(4, "0");
       img.src = `${frameDir}/frame_${num}.${cfg.frames.extension}`;
       frames[i] = img;
-    }
+    };
+
+    priorityIndices.forEach((idx) => loadOne(idx, true));
   }
 
-  // 5. GSAP ScrollTrigger + Lenis Smooth Scrubbing
+  // ===== GSAP ScrollTrigger + Lenis Smooth Scrubbing =====
   const beats = [...document.querySelectorAll(".story-beat")];
   const dots = [...document.querySelectorAll("#storyDots span")];
   const uwCard = $("underwaterCard");
@@ -245,7 +323,6 @@
   function updateBeats(progress) {
     if (scrollBar) scrollBar.style.width = `${Math.round(progress * 100)}%`;
 
-    // Sync beat indicator dots (4 stages)
     const activeDot = progress < 0.2 ? 0 : progress < 0.45 ? 1 : progress < 0.7 ? 2 : 3;
     dots.forEach((d, idx) => d.classList.toggle("is-on", idx === activeDot));
 
@@ -296,7 +373,6 @@
       gsap.ticker.lagSmoothing(0);
     }
 
-    // Smooth 60fps canvas interpolation loop
     gsap.ticker.add(() => {
       currentFrameFloat += (targetFrameFloat - currentFrameFloat) * 0.22;
       const idx = Math.round(currentFrameFloat);
@@ -319,7 +395,6 @@
       },
     });
 
-    // Pill menu smooth navigation + active state
     const pillLinks = [...document.querySelectorAll(".pill-link")];
     pillLinks.forEach((link) => {
       link.addEventListener("click", (e) => {

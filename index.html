@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=ocean6">
+  <link rel="stylesheet" href="style.css?v=ocean7">
 </head>
 <body>
   <!-- Preloader -->
@@ -45,21 +45,21 @@
         <!-- Cross-Fading Story Headlines (Left on Desktop, Top on Mobile) -->
         <div class="story-headlines" id="storyHeadlines">
           <div class="story-beat" data-beat="0">
-            <span class="beat-kicker">I &bull; Closed Shell &bull; <span class="arabic" lang="ar" dir="rtl">عطر صنع في باريس</span></span>
-            <h1>A tide you can wear.</h1>
-            <p>Long-lasting Parisian-formulated extrait de parfum, sealed until the shore calls.</p>
+            <span class="beat-kicker"><span id="beat0Kicker">I &bull; Closed Shell</span> &bull; <span class="arabic" lang="ar" dir="rtl">عطر صنع في باريس</span></span>
+            <h1 id="beat0Title">A tide you can wear.</h1>
+            <p id="beat0Sub">Long-lasting Parisian-formulated extrait de parfum, sealed until the shore calls.</p>
           </div>
 
           <div class="story-beat" data-beat="1">
-            <span class="beat-kicker">II &bull; Pearl Awakening</span>
-            <h2>Opened by the sea.</h2>
-            <p>Luminous bergamot, warm ambergris, and smoked woods rising with the surf.</p>
+            <span class="beat-kicker" id="beat1Kicker">II &bull; Pearl Awakening</span>
+            <h2 id="beat1Title">Opened by the sea.</h2>
+            <p id="beat1Sub">Luminous bergamot, warm ambergris, and smoked woods rising with the surf.</p>
           </div>
 
           <div class="story-beat" data-beat="2">
-            <span class="beat-kicker">III &bull; Sea Horizon</span>
-            <h2>Stay where it is quiet.</h2>
-            <p>Crafted for warm Indian afternoons and tranquil coastal nights.</p>
+            <span class="beat-kicker" id="beat2Kicker">III &bull; Sea Horizon</span>
+            <h2 id="beat2Title">Stay where it is quiet.</h2>
+            <p id="beat2Sub">Crafted for warm Indian afternoons and tranquil coastal nights.</p>
           </div>
         </div>
 
@@ -100,9 +100,9 @@
     <section class="collection-band" id="collection">
       <div class="collection-container">
         <header class="collection-head">
-          <span class="collection-kicker">Parisian Atelier &bull; Free Shipping Above ₹1,100</span>
-          <h2>The collection</h2>
-          <p>All signature ZIZO fragrances — crafted with high-concentration French perfume oils and sealed for safe pan-India delivery.</p>
+          <span class="collection-kicker" id="collectionKicker">Parisian Atelier &bull; Free Shipping Above ₹1,100</span>
+          <h2 id="collectionTitle">The collection</h2>
+          <p id="collectionSubtitle">All signature ZIZO fragrances — crafted with high-concentration French perfume oils and sealed for safe pan-India delivery.</p>
         </header>
 
         <div class="collection-filters" id="collectionFilters" role="tablist" aria-label="Filter fragrances by scent family"></div>
@@ -147,7 +147,10 @@
 
     <div class="footer-bottom">
       <p>&copy; <span id="year"></span> ZIZO — The Luxury Perfume. All rights reserved.</p>
-      <p class="arabic" lang="ar" dir="rtl">عطر صنع في باريس</p>
+      <div class="footer-bottom-right">
+        <a href="admin.html" class="footer-admin-link">Atelier Admin</a>
+        <p class="arabic" lang="ar" dir="rtl">عطر صنع في باريس</p>
+      </div>
     </div>
   </footer>
 
@@ -155,7 +158,8 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
-  <script src="config.js?v=ocean6" defer></script>
-  <script src="script.js?v=ocean6" defer></script>
+  <script src="config.js?v=ocean7" defer></script>
+  <script src="store.js?v=ocean7" defer></script>
+  <script src="script.js?v=ocean7" defer></script>
 </body>
 </html>
